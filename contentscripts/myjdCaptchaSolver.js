@@ -135,7 +135,7 @@ function renderCaptchaWidget(job) {
     // the page's MAIN world, not injected here: the isolated world content
     // scripts run in has its own CSP (script-src 'self' 'wasm-unsafe-eval'
     // ...), which blocks a remote <script src> appended from here regardless
-    // of the page's own (already stripped) CSP header.
+    // of the page's own CSP header.
     var apiSettled = false;
     var apiTimeoutHandle;
 

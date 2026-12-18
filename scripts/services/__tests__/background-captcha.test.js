@@ -137,24 +137,6 @@ describe('Background CAPTCHA Handlers (CAP-03, CAP-04, CAP-07)', () => {
     });
   });
 
-  describe('CSP stripping rules', () => {
-    it('should have addCspStrippingRule function', () => {
-      expect(bgSource).toMatch(/function\s+addCspStrippingRule\s*\(\s*tabId\s*\)/);
-    });
-
-    it('should have removeCspStrippingRule function', () => {
-      expect(bgSource).toMatch(/function\s+removeCspStrippingRule\s*\(\s*tabId\s*\)/);
-    });
-
-    it('should strip Content-Security-Policy headers', () => {
-      expect(bgSource).toMatch(/Content-Security-Policy/);
-    });
-
-    it('should use 10000 as rule ID offset', () => {
-      expect(bgSource).toMatch(/10000\s*\+\s*tabId/);
-    });
-  });
-
   describe('myjd-prepare-captcha-tab handler', () => {
     it('should handle myjd-prepare-captcha-tab action', () => {
       expect(bgSource).toMatch(/myjd-prepare-captcha-tab/);
@@ -162,10 +144,6 @@ describe('Background CAPTCHA Handlers (CAP-03, CAP-04, CAP-07)', () => {
 
     it('should write myjd_captcha_job to session storage', () => {
       expect(bgSource).toMatch(/myjd_captcha_job/);
-    });
-
-    it('should call addCspStrippingRule for tab', () => {
-      expect(bgSource).toMatch(/addCspStrippingRule\(.*tabId/);
     });
 
     it('should navigate tab with #rc2jdt hash', () => {
@@ -319,12 +297,6 @@ describe('Background CAPTCHA Handlers (CAP-03, CAP-04, CAP-07)', () => {
       expect(solvedSection[0]).toMatch(/my\.jdownloader\.org/);
       expect(solvedSection[0]).toMatch(/name:\s*['"]response['"]/);
     });
-
-    it('should clean up CSP rule on MYJD solve', () => {
-      const solvedSection = bgSource.match(/action\s*===\s*["']captcha-solved["'][\s\S]*?return\s+true;\s*\n\s*\}/);
-      expect(solvedSection).not.toBeNull();
-      expect(solvedSection[0]).toMatch(/removeCspStrippingRule/);
-    });
   });
 
   describe('captcha-skip MYJD flow', () => {
@@ -347,12 +319,6 @@ describe('Background CAPTCHA Handlers (CAP-03, CAP-04, CAP-07)', () => {
       expect(onRemovedSection).not.toBeNull();
       expect(onRemovedSection[0]).toMatch(/info\.callbackUrl\s*===\s*['"]MYJD['"]/);
       expect(onRemovedSection[0]).toMatch(/tab-closed/);
-    });
-
-    it('should clean up CSP rules on tab removal', () => {
-      const onRemovedSection = bgSource.match(/onRemoved\.addListener[\s\S]*?console\.log\("Background: Keepalive/);
-      expect(onRemovedSection).not.toBeNull();
-      expect(onRemovedSection[0]).toMatch(/removeCspStrippingRule\(tabId\)/);
     });
   });
 });

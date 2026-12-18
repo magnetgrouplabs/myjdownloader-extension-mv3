@@ -64,7 +64,7 @@ angular.module('myjdWebextensionApp')
         };
 
         // Send to service worker to prepare the CAPTCHA tab
-        // (writes session storage, adds CSP rule, navigates tab)
+        // (writes session storage, navigates tab)
         chrome.runtime.sendMessage({
             action: 'myjd-prepare-captcha-tab',
             data: { tabId: tab, jobDetails: jobDetails }

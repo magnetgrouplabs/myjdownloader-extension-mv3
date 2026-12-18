@@ -23,13 +23,15 @@ The extension connects to JDownloader through the MyJDownloader cloud API. JDown
 
 ## CAPTCHA Solving
 
+**Browser protection policy.** Due to the current cybersecurity landscape, we are removing any code from the codebase that allows the extension to turn off browser protection. We will not be implementing any pull requests or methods for solving CAPTCHA that introduce code which turns off browser protection. CAPTCHA solving is still in progress and does not work yet; methods that keep browser protection on are welcome.
+
 > **Status: in progress.** CAPTCHA solving has never been verified end to end by the maintainers of this fork. One contributor reported a full hCaptcha solve reaching JDownloader (Vivaldi, macOS) using PR #19 plus the #23 change.
 >
 > JDownloader's browser-solver pages for reCAPTCHA and hCaptcha (the tab JDownloader opens on `http://127.0.0.1`) carry no widget. They expect the extension to read the challenge from the page and open the hoster's site, where the widget can render. The MV2 extension did that; the MV3 port does not yet. This is not browser-specific.
 >
 > - Released in v2026.10.1: #23, which loads the captcha provider's script in the page's main world (before this the widget never rendered).
-> - Pending: #19, the hand-off from JDownloader's page to the hoster's page (fix for #5, #22, #25).
-> - Under review: #26, solving captchas from the my.jdownloader.org web interface (a separate path).
+> - Closed: #19, the hand-off from JDownloader's page to the hoster's page.
+> - Closed: #26, solving captchas from the my.jdownloader.org web interface (a separate path).
 >
 > Status and how to help: [issue #24](../../issues/24). If you hit a CAPTCHA that routes to the extension, please [report your experience](../../issues/new?template=captcha-bug-report.yml) whether it works or not.
 
@@ -49,7 +51,7 @@ When JDownloader encounters a CAPTCHA it can't solve automatically, the extensio
 ### CAPTCHA Flow (intended)
 
 1. JDownloader opens its browser-solver tab on `http://127.0.0.1`
-2. The extension reads the challenge from that page and hands it to the hoster's page, where the widget can render (this hand-off is the part pending in #19)
+2. The extension reads the challenge from that page and hands it to the hoster's page, where the widget can render (this hand-off was the part in #19, which is closed)
 3. You solve the CAPTCHA
 4. The token is sent back to JDownloader, which continues the download
 5. The tab auto-closes after ~2 seconds

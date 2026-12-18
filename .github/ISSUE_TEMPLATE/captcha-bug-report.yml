@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting a CAPTCHA issue. This extension solves CAPTCHAs by opening a browser tab with the CAPTCHA widget when JDownloader encounters one it can't solve automatically. Please fill out the details below to help us diagnose the problem.
+        Thank you for reporting a CAPTCHA issue. The CAPTCHA solve implementation currently in the codebase allows the extension to solve CAPTCHAs by opening a browser tab with the CAPTCHA widget when JDownloader encounters one it can't solve automatically. However we have not been able to successfully implement a working version that is compliant with Google's MV3 and does not compromise security. Please fill out the details below to help us diagnose the problem. PLEASE NOTE: We will not be implementing any pull requests or methods for solving CAPTCHA that introduce code which turns off browser protection.
 
   - type: dropdown
     id: captcha-type

@@ -88,12 +88,12 @@ jobs:
 
           ### What's New
           - **MV3 conversion** — Service worker, `chrome.scripting`, `chrome.storage.session`, strict CSP compliance
-          - **CAPTCHA solving** — reCAPTCHA v2/v3, Enterprise, and hCaptcha via browser tabs through MyJDownloader API
+          - **CAPTCHA solving**: reCAPTCHA v2/v3, Enterprise, and hCaptcha via browser tabs through MyJDownloader API is in progress and does not work yet
           - **Multi-link stacking** — Right-click multiple links and batch send to JDownloader
           - **Bug fixes** — Queue persistence across service worker restarts, duplicate CAPTCHA prevention, tab cleanup
           - **MV3 compliance** — Removed deprecated permissions, cleaned manifest, no CSP violations
 
-          > **Note:** CAPTCHA solving has been verified through code path analysis and unit tests but has not been tested end-to-end with a live JDownloader instance. Please [report your experience](../../issues/new?template=captcha-bug-report.yml) if the extension handles a CAPTCHA for you.
+          > **Note:** CAPTCHA solving is still in progress and does not work yet. Methods that keep browser protection on are welcome. Please [report your experience](../../issues/new?template=captcha-bug-report.yml) if the extension handles a CAPTCHA for you.
 
           ### Installation
           1. Download `myjdownloader-extension-mv3-${{ steps.version.outputs.version }}.zip`
@@ -107,7 +107,7 @@ jobs:
           - Multi-link stacking with batch send
           - Click'N'Load (CNL) interception
           - In-page toolbar for link management
-          - CAPTCHA solving (reCAPTCHA v2/v3, hCaptcha) in browser tabs
+          - CAPTCHA solving (reCAPTCHA v2/v3, hCaptcha) in browser tabs (in progress)
           - Session persistence across browser restarts
           - Device selection for multiple JDownloader instances
         files: myjdownloader-extension-mv3-${{ steps.version.outputs.version }}.zip

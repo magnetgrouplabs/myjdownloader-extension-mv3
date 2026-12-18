@@ -2,13 +2,14 @@
 
 ## Security Overview
 
-MyJDownloader MV3 is a Chrome Extension (Manifest V3) that integrates with JDownloader download manager. It provides context menu integration, Click'N'Load interception, and CAPTCHA solving through a native messaging host.
+MyJDownloader MV3 is a Chrome Extension (Manifest V3) that integrates with JDownloader download manager. It provides context menu integration and Click'N'Load interception. CAPTCHA solving in browser tabs is in progress.
 
 **Key Security Characteristics:**
 - Manifest V3 compliant (service worker architecture)
 - No remote code execution
-- Native messaging for CAPTCHA isolation
 - Session data stored in `chrome.storage.local`
+
+**Browser protection policy.** Due to the current cybersecurity landscape, we are removing any code from the codebase that allows the extension to turn off browser protection. We will not be implementing any pull requests or methods for solving CAPTCHA that introduce code which turns off browser protection. CAPTCHA solving is still in progress and does not work yet; methods that keep browser protection on are welcome.
 
 ---
 
@@ -23,14 +24,11 @@ MyJDownloader MV3 is a Chrome Extension (Manifest V3) that integrates with JDown
 | **Toolbar** (`toolbar.html`) | In-page add-links interface | Embedded in web pages via iframe |
 | **Offscreen Document** (`offscreen.js`) | DOM access for MyJDownloader API operations | Isolated document context |
 | **Content Scripts** | Page integration (CNL, toolbar, selection) | Run in web page contexts |
-| **Native Messaging Host** | CAPTCHA solving in separate WebView2 window | Native executable, runs outside browser sandbox |
 
 ### Communication Flow
 
 ```
 Web Page → Content Script → Service Worker → Offscreen → MyJDownloader API
-                                    ↓
-                          Native Messaging Host (CAPTCHA)
 ```
 
 ---
@@ -104,7 +102,7 @@ default-src 'self'; script-src 'self'; object-src 'self'
 1. **Removed `rc2Contentscript.js` (Critical XSS)**
    - Original code injected `<script>` tags directly into DOM
    - Attack vector: Malicious URLs could execute arbitrary code
-   - Fix: Replaced with native messaging CAPTCHA helper
+   - Fix: The file was removed.
 
 2. **Removed `browserSolverEnhancer.js` (XSS via innerHTML)**
    - Original code used `innerHTML` with unescaped user content
@@ -123,10 +121,8 @@ default-src 'self'; script-src 'self'; object-src 'self'
 
 ### Architectural Improvements
 
-1. **CAPTCHA Isolation**
-   - CAPTCHA widgets render in native WebView2 window
-   - Complete isolation from extension context
-   - Reduced attack surface for malicious CAPTCHA providers
+1. **Browser protection**
+   - We will not be implementing any pull requests or methods for solving CAPTCHA that introduce code which turns off browser protection
 
 2. **Service Worker Lifecycle**
    - Non-persistent background reduces attack window
@@ -238,31 +234,9 @@ this live. Treat that as requiring review.
 
 ---
 
-## Native Messaging Host Security
+## CAPTCHA and browser protection
 
-The CAPTCHA native helper (`myjd-captcha-helper`) runs as a separate executable:
-
-### Security Properties
-
-1. **Manifest Restriction**
-   - Native messaging manifest specifies allowed extension ID
-   - Only this extension can communicate with the helper
-
-2. **No Network Access**
-   - Helper only receives messages from extension
-   - CAPTCHA widget loaded in WebView2 from CAPTCHA provider
-
-3. **User Interaction Required**
-   - WebView2 window requires user to solve CAPTCHA
-   - No automated CAPTCHA solving
-
-4. **Timeout Protection**
-   - 5-minute maximum window open
-   - Window close = skip CAPTCHA
-
-### Message Protocol
-
-See `CLAUDE.md` for full protocol specification.
+CAPTCHA solving is still in progress and does not work yet. There is no native helper. Methods that keep browser protection on are welcome.
 
 ---
 
@@ -284,7 +258,6 @@ See `CLAUDE.md` for full protocol specification.
 | `api.jdownloader.org` | HTTPS | Login, device queries |
 | `my.jdownloader.org` | HTTPS | Web interface sync |
 | `127.0.0.1:9666` | HTTP | Click'N'Load, CAPTCHA callbacks |
-| Native helper | Native Messaging | CAPTCHA requests/responses |
 
 ### No External Data Collection
 - Extension does not send telemetry or analytics
@@ -312,7 +285,6 @@ See `CLAUDE.md` for full protocol specification.
 
 **In Scope:**
 - Extension code (`scripts/`, `contentscripts/`, `background.js`, `offscreen.js`)
-- Native messaging host (`captcha-helper/`)
 - Manifest configuration
 
 **Out of Scope:**
@@ -338,6 +310,6 @@ See `CLAUDE.md` for full protocol specification.
 - [ ] `ng-csp` attribute present in Angular templates
 - [ ] Message sender validation in `background.js`
 - [ ] No secrets in code or configuration
-- [ ] Native messaging manifest has correct extension ID
+- [ ] Nothing turns off a browser protection
 - [ ] Content scripts use `chrome.runtime.getURL()` for resources
 - [ ] HTTP-only requests limited to localhost
