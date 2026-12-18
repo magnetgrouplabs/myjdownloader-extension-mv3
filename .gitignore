@@ -41,6 +41,7 @@ _metadata/
 .claude/
 .planning/
 CLAUDE.md
+HANDOFF.md
 
 # Abandoned native helper
 captcha-helper/
@@ -56,3 +57,7 @@ captcha-test.txt
 captcha-state
 popup-state
 extensions-page
+CLAUDE.local.md
+obsidian.md
+**/CLAUDE.md
+**/obsidian.md

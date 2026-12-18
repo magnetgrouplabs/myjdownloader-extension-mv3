@@ -16,6 +16,7 @@ there may be a delay between a merge and the change appearing in a release.
 
 ## Pull requests
 
+- **Browser protection.** Due to the current cybersecurity landscape, we are removing any code from the codebase that allows the extension to turn off browser protection. We will not be implementing any pull requests or methods for solving CAPTCHA that introduce code which turns off browser protection.
 - Target `dev`, one concern per PR. Bug fix, feature, and CI changes belong in separate
   pull requests; unrelated changes bundled into a PR will hold it up.
 - Run the test suite before submitting: `npx jest`. All tests must pass.

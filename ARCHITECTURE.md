@@ -16,8 +16,10 @@ This is a Chrome Extension (Manifest V3) for MyJDownloader - a service that conn
 - Click'N'Load (CNL) interception
 - Session persistence across popup open/close cycles
 - Options/settings page (via AngularJS route)
-- Captcha solving (RC2) flow
 - Update notifier (daily release check, badge, settings banner, manual check)
+
+### In Progress
+- Captcha solving (RC2) flow (does not work yet)
 
 ## Architecture
 
@@ -83,7 +85,6 @@ This is a Chrome Extension (Manifest V3) for MyJDownloader - a service that conn
 ### Content Scripts
 - `cnlInterceptor.js` - Intercepts CNL requests (fetch/XHR to localhost:9666)
 - `toolbarContentscript.js` - Injects toolbar iframe into web pages
-- `rc2Contentscript.js` - Captcha solving (RC2) handler
 - `webinterfaceEnhancer.js` - my.jdownloader.org web interface integration
 
 ## Message Flow

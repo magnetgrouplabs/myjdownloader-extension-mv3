@@ -94,42 +94,6 @@ let queueReady = restoreRequestQueue();
 // Make chrome.storage.session accessible from content scripts (for myjdCaptchaSolver.js)
 chrome.storage.session.setAccessLevel({ accessLevel: 'TRUSTED_AND_UNTRUSTED_CONTEXTS' });
 
-// ============================================================
-// MYJD CAPTCHA CSP rule management
-// ============================================================
-function addCspStrippingRule(tabId) {
- let ruleId = 10000 + tabId;
- chrome.declarativeNetRequest.updateSessionRules({
-  addRules: [{
-   id: ruleId,
-   priority: 1,
-   action: {
-    type: 'modifyHeaders',
-    responseHeaders: [
-     { header: 'Content-Security-Policy', operation: 'remove' },
-     { header: 'Content-Security-Policy-Report-Only', operation: 'remove' },
-     { header: 'X-Content-Security-Policy', operation: 'remove' }
-    ]
-   },
-   condition: {
-    tabIds: [tabId],
-    resourceTypes: ['main_frame', 'sub_frame', 'script', 'xmlhttprequest']
-   }
-  }]
- }).catch(function(err) {
-  console.error('Background: Failed to add CSP stripping rule for tab', tabId, err);
- });
-}
-
-function removeCspStrippingRule(tabId) {
- let ruleId = 10000 + tabId;
- chrome.declarativeNetRequest.updateSessionRules({
-  removeRuleIds: [ruleId]
- }).catch(function(err) {
-  console.error('Background: Failed to remove CSP stripping rule for tab', tabId, err);
- });
-}
-
 // Restrict chrome.scripting-driven script loading to the known CAPTCHA
 // provider API endpoints, so myjd-captcha-load-api can't be used as a
 // general-purpose remote-script loader for an arbitrary tab. Host and path
@@ -1379,14 +1343,13 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
  // CAPTCHA tab tracking and message handling
  // ============================================================
 
- // MYJD CAPTCHA: prepare tab (write session storage, add CSP rule, navigate)
+ // MYJD CAPTCHA: prepare tab (write session storage, navigate)
  if (action === "myjd-prepare-captcha-tab") {
   (async () => {
    try {
     let tabId = request.data.tabId;
     let jobDetails = request.data.jobDetails;
     await chrome.storage.session.set({ myjd_captcha_job: jobDetails });
-    addCspStrippingRule(tabId);
     chrome.tabs.update(tabId, { url: jobDetails.targetUrl + '#rc2jdt' });
     activeCaptchaTabs[tabId] = {
      callbackUrl: 'MYJD',
@@ -1409,9 +1372,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
  // The isolated world content scripts run in enforces its own CSP
  // (script-src 'self' 'wasm-unsafe-eval' ...), which blocks a remote
  // <script src> appended from the content script regardless of the page's
- // own (already stripped) CSP header. Loading it via chrome.scripting in the
- // MAIN world is subject to the page's CSP only, which the existing
- // addCspStrippingRule() already clears for this tab. The result is handed
+ // own CSP header. Loading it via chrome.scripting in the
+ // MAIN world is subject to the page's CSP only. The result is handed
  // back via window.postMessage, same bridge pattern as cnlInterceptorMain.js.
  // Target origin '*' rather than window.location.origin: on an opaque-origin
  // document (sandboxed page) location.origin is the string "null", which
@@ -1519,9 +1481,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
      }
     }
    });
-   // Auto-close sender tab and clean up CSP rule
+   // Auto-close sender tab
    if (sender.tab) {
-    removeCspStrippingRule(sender.tab.id);
     setTimeout(function() {
      chrome.tabs.remove(sender.tab.id, function() {
       if (chrome.runtime.lastError) { /* ignore */ }
@@ -1580,9 +1541,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
      }
     }
    });
-   // Close sender tab and clean up CSP rule
+   // Close sender tab
    if (sender.tab) {
-    removeCspStrippingRule(sender.tab.id);
     setTimeout(function() {
      chrome.tabs.remove(sender.tab.id, function() {
       if (chrome.runtime.lastError) { /* ignore */ }
@@ -1690,9 +1650,6 @@ chrome.tabs.onRemoved.addListener((tabId) => {
  // Existing: clean up request queue
  delete requestQueue[String(tabId)];
  persistQueue();
-
- // Always clean up CSP rules for closed tabs
- removeCspStrippingRule(tabId);
 
  // CAPTCHA: send skip on tab close (CAP-07)
  if (activeCaptchaTabs[tabId]) {
