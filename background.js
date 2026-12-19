@@ -1609,6 +1609,12 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 async function handleCnlCaptured(cnlData, tab) {
  await queueReady;
 
+ // Drop everything while Click'N'Load is disabled. The message path is fed by
+ // window.postMessage and can be forged by any page. Read the stored value, not
+ // `settings`: that is still empty when the page itself woke the service worker.
+ const stored = await chrome.storage.local.get(STORAGE_KEYS.CLICKNLOAD_ACTIVE);
+ if (stored[STORAGE_KEYS.CLICKNLOAD_ACTIVE] === false) return;
+
  if (!tab || tab.id === undefined || tab.id === null) {
   console.error('Background: CNL captured but no tab context, dropping:', cnlData.url);
   return;
