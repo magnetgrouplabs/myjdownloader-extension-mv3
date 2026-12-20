@@ -204,14 +204,52 @@ describe('Background.js update notifier', () => {
     expect(response.update).toBeNull();
   });
 
-  it('registers the daily update-check alarm', () => {
-    global.fetch = jest.fn();
-    loadBackground();
+  // A fake alarm store: create() under an existing name replaces it and restarts
+  // its delay, exactly like chrome.alarms.
+  function installFakeAlarms() {
+    const store = {};
+    const creates = [];
+    global.chrome.alarms.create = jest.fn((name, info) => {
+      creates.push({ name, info });
+      store[name] = { name, ...info };
+    });
+    global.chrome.alarms.get = jest.fn((name) => Promise.resolve(store[name]));
+    return { store, creates };
+  }
 
-    expect(chrome.alarms.create).toHaveBeenCalledWith(
-      'updateCheck',
-      expect.objectContaining({ periodInMinutes: 24 * 60 })
-    );
+  const flush = () => new Promise((resolve) => setTimeout(resolve, 10));
+
+  it('registers the daily update-check alarm when none exists', async () => {
+    global.fetch = jest.fn();
+    const { creates } = installFakeAlarms();
+    loadBackground();
+    await flush();
+
+    expect(creates.filter((c) => c.name === 'updateCheck')).toEqual([
+      { name: 'updateCheck', info: { delayInMinutes: 1, periodInMinutes: 24 * 60 } }
+    ]);
+  });
+
+  it('repeated worker starts do not replace an existing update-check alarm', async () => {
+    global.fetch = jest.fn();
+    const { creates } = installFakeAlarms();
+    for (let i = 0; i < 5; i++) {
+      jest.resetModules();
+      loadBackground();
+      await flush();
+    }
+
+    expect(creates.filter((c) => c.name === 'updateCheck')).toHaveLength(1);
+  });
+
+  it('install or update schedules the alarm afresh', async () => {
+    global.fetch = jest.fn();
+    const { creates } = installFakeAlarms();
+    loadBackground();
+    await flush();
+    global.chrome.runtime.onInstalled._listeners.forEach((l) => l({ reason: 'update' }));
+
+    expect(creates.filter((c) => c.name === 'updateCheck')).toHaveLength(2);
   });
 
   it('runs the check when the update alarm fires', async () => {

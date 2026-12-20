@@ -298,7 +298,7 @@ CAPTCHA solving is still in progress and does not work yet. There is no native h
 
 | Version | Date | Security Changes |
 |---------|------|------------------|
-| 2026.02.24 | 2026-02-24 | MV3 release with native CAPTCHA, removed CSP-violating files |
+| 2026.02.24 | 2026-02-24 | MV3 release, removed CSP-violating files |
 | (MV2) | Prior | Original Chrome Web Store release |
 
 ---

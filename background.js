@@ -1690,7 +1690,24 @@ chrome.tabs.onRemoved.addListener((tabId) => {
 // Keep alive + init
 // ============================================================
 chrome.alarms.create('keepAlive', { periodInMinutes: 4 });
-chrome.alarms.create(UPDATE_CHECK_ALARM, { delayInMinutes: 1, periodInMinutes: 24 * 60 });
+// Creating an alarm under an existing name replaces it and restarts its delay, and
+// the worker restarts every few minutes, so only create it when it does not exist.
+function scheduleUpdateCheck(force) {
+ const create = () => chrome.alarms.create(UPDATE_CHECK_ALARM, { delayInMinutes: 1, periodInMinutes: 24 * 60 });
+ try {
+  if (force) {
+   create();
+   return;
+  }
+  Promise.resolve(chrome.alarms.get(UPDATE_CHECK_ALARM)).then((existing) => {
+   if (!existing) create();
+  }).catch((e) => console.error('Background: update alarm lookup failed', e));
+ } catch (e) {
+  console.error('Background: update alarm scheduling failed', e);
+ }
+}
+scheduleUpdateCheck(false);
+chrome.runtime.onInstalled.addListener(() => scheduleUpdateCheck(true));
 chrome.alarms.onAlarm.addListener((alarm) => {
  if (alarm && alarm.name === UPDATE_CHECK_ALARM) {
   checkForUpdate();
